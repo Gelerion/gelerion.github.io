@@ -98,7 +98,7 @@ But memory isn't a single store of conversation history. An operational agent ne
 that stays useful across sessions, reusable procedures, and the immediate context for its next decision. That gives four
 kinds of memory: three that persist across sessions, and a working memory assembled on the fly for each turn:
 
-![Application Runtime](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_application_runtime.png)
+![Application Runtime](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_application_runtime.webp)
 
 Each type serves a different purpose:
 * **Episodic Memory (What happened):** Concrete records of past activities, observations, and outcomes across sessions.
@@ -115,7 +115,7 @@ single turn and is rebuilt from scratch on the next.
 
 Here's how the four memory types apply to the `CostGuard` example:
 
-![Four Memeory layers](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_four_memory_layers.png)
+![Four Memeory layers](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_four_memory_layers.webp)
 
 ### Writing Memories
 
@@ -123,7 +123,7 @@ Every time an agent runs a tool, receives an error, completes a task, or gets hu
 event. Capturing those events is cheap; turning them into clean, trustworthy memories takes more work. An event-driven
 pipeline handles that processing asynchronously, keeping it out of the agent's execution path.
 
-![Writing Memories](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_writing_memories.png)
+![Writing Memories](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s2_writing_memories.webp)
 
 During the active turn loop, the runtime publishes structured events to an append-only log as tools finish and users
 respond. Because event publishing involves no LLM calls, it adds minimal overhead to the agent's execution.
@@ -169,7 +169,7 @@ attempt involving several observations and state-changing actions.
 Consider the initial cleanup. `CostGuard` inspects `gpu-bench-01`, sees almost no CPU activity over the last three days,
 and shuts it down.
 
-![Episode Timeline](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s3_episode_timeline.png)
+![Episode Timeline](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s3_episode_timeline.webp)
 
 Instead of writing a single summary at the end of a chat session, the runtime records events as they happen and groups
 related steps asynchronously into an episode. That preserves what the agent actually did and observed during the
@@ -224,7 +224,7 @@ example, may still contain useful context even without a final outcome.
 A checkpoint triggers evaluation, but doesn't guarantee that a new episode will be created. Routine read-only checks can
 be skipped or kept merely as supporting evidence for a larger experience.
 
-![Consolidating Events](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s3_consolidating_events.png)
+![Consolidating Events](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s3_consolidating_events.webp)
 
 For events that pass this filter, the worker splits the job between application code and the language model. Application
 code derives the execution status, merges entity identifiers, and collects evidence references directly from the
@@ -380,7 +380,7 @@ reaches a checkpoint, the worker records the recovery episode and inspects the e
 worth carrying into future sessions.
 
 ![Consolidating
-Events](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_extracting_rules_and_episodes.png)
+Events](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_extracting_rules_and_episodes.webp)
 
 In this example, the engineer's message is the source of the new fact. Other agents might extract reusable knowledge
 from tool results, task outcomes, or external observations. The extraction process follows the same pattern:
@@ -458,7 +458,7 @@ Before accepting a new candidate fact, the consolidation worker looks for a `cur
 canonical entity identifier, and attribute. With none, an authorized statement becomes `current` and an unauthorized
 claim is recorded as `unverified`. With one, the worker compares the incoming signal against it:
 
-![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_reconciling.png)
+![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_reconciling.webp)
 
 The first three branches leave the current fact untouched. A restatement just adds its evidence to the existing fact.
 Idle metrics are ignored: they describe the instance's state rather than a rule, and the event log and cloud APIs
@@ -522,7 +522,7 @@ Because the agent discovers what it is working on step by step, memory retrieval
 before Turn 1. Instead, `recall()` runs at the start of every turn, using a `turn_context` that gets richer as the agent
 interacts with the environment:
 
-![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_progressive_recall.png)
+![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_progressive_recall.webp)
 
 Here is how the runtime updates `context` after each tool execution so the next turn can query against newly
 discovered resources:
@@ -558,7 +558,7 @@ Relying purely on vector embeddings creates three blind spots in production:
 Memory engines and hybrid search systems address these problems by combining metadata pre-filtering with complementary
 search signals: semantic vector search, keyword matching (BM25), and exact entity lookup.
 
-![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_hybrid_search.png)
+![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s4_hybrid_search.webp)
 
 Hard pre-filtering restricts retrieval to memories the caller is authorized to access and prevents superseded or
 unverified facts from showing up as active instructions. Episodes are filtered differently: a completed activity still
@@ -657,7 +657,7 @@ fact to be extracted. This covers continuity within the active session; a new se
 finishes may still miss the correction. For critical updates, the runtime may need to read recent events directly or
 persist the constraint synchronously.
 
-![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_assemble_working_memory.png)
+![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_assemble_working_memory.webp)
 
 Here is how the runtime builds that view in code:
 
@@ -695,7 +695,7 @@ approved. The agent has discovered the staging instances and collected their cur
 contains:
 
 ![Reconciling
-Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_agent_working_memory_example.png)
+Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_agent_working_memory_example.webp)
 
 Instead of feeding the model an entire conversation transcript or replaying the raw event log, the runtime hands it a
 compact, task-specific view: live metrics describe the current resource state, the semantic fact carries the standing
@@ -723,7 +723,7 @@ utilization before stopping an instance, repeated incidents with weekend batch j
 lesson shouldn't stay buried inside individual server histories; it belongs in the cleanup playbook so future runs check
 batch schedules and active exemptions across every host.
 
-![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_procedural_memory.png)
+![Reconciling Rules](/images/beyond-conversation-history-reliable-memory-for-ai-agents/s6_procedural_memory.webp)
 
 This is where procedural memory differs from ordinary fact extraction. A background worker can safely record a
 resource-specific constraint from authorized feedback, but automatically rewriting a shared operational playbook is a
